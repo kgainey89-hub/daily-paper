@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="{{ 'zh-Hans' if lang == 'zh' else 'en' }}"><head><meta charset="utf-8"><style>
+{% set A = cfg.accent if cfg.color else '#000' %}{% set B = cfg.accent2 if cfg.color else '#000' %}
+@page { size: {{ cfg.page.width_in }}in {{ cfg.page.height_in }}in; margin: 0.18in; }
+body { font-family: "Liberation Serif", "Noto Serif CJK SC", "Times New Roman", serif; font-size: 9.5pt;
+       line-height: 1.28; color: #000; margin: 0; }
+{% if lang == 'zh' %}
+body { font-family: "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 9pt; line-height: 1.45; }
+ruby { ruby-position: over; margin: 0 0.35pt; }
+rt { font-family: "Liberation Sans", Arial, sans-serif; font-size: 4.4pt; line-height: 1; color: #222; letter-spacing: 0; }
+h2 rt, h4 rt, h3 rt, .meta rt { font-weight: normal; text-transform: none; letter-spacing: 0; }
+body .quote, body i, body .quote .src { font-style: normal; }
+{% endif %}
+.mast { text-align: center; border-bottom: 3px double {{ A }}; padding-bottom: 2px; }
+.mast h1 { font-family: "DejaVu Serif", Georgia, serif; font-size: 26pt; margin: 0; letter-spacing: .3px; line-height: 1.1; }
+.mast .sub { font-family: "Noto Serif CJK SC", serif; font-size: 9pt; font-weight: bold; margin-top: 1px; }
+.mast .tag { font-family: "Liberation Serif", serif; font-style: italic; font-size: 7.5pt; }
+.mast.small h1 { font-size: 15pt; }
+/* The "B" in the masthead, wearing a pair of briefs */
+.bb { position: relative; display: inline-block; }
+.bb svg { position: absolute; left: -8%; width: 116%; bottom: 6%; height: 36%; overflow: visible; }
+.meta { display: flex; justify-content: space-between; font-size: 6.8pt; border-bottom: 1px solid #000; padding: 2px 0;
+        text-transform: uppercase; letter-spacing: .6px; }
+h2 { font-family: "DejaVu Serif", "Noto Serif CJK SC", Georgia, serif; font-size: 13pt; margin: 6px 0 3px; line-height: 1.12; }
+h3 { font-family: "Liberation Sans", "Noto Sans CJK SC", Arial, sans-serif; font-size: 7pt; font-weight: bold; letter-spacing: 1px;
+     text-transform: uppercase; color: {{ A }}; border-top: 2px solid {{ A }}; padding-top: 2px; margin: 8px 0 3px; break-after: avoid; }
+h4 { font-family: "DejaVu Serif", "Noto Serif CJK SC", Georgia, serif; font-size: 9.5pt; margin: 0 0 1px; line-height: 1.15; }
+{% if lang == 'zh' %}p { text-align: left; } h2 { line-height: 1.5; font-size: 12pt; } h4 { line-height: 1.5; font-size: 9.5pt; } h3 { font-size: 7.5pt; line-height: 1.6; }{% endif %}
+.cols { column-count: 2; column-gap: 10px; column-rule: 1px solid #000; }
+p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
+.item { break-inside: avoid; margin-bottom: 4px; }
+.src { font-family: "Liberation Serif", serif; font-size: 6.8pt; font-style: italic; color: {{ B }}; }
+.box { border: 1.5px solid {{ B }}; padding: 4px 6px; margin: 4px 0; break-inside: avoid; }
+.quote { font-style: italic; font-size: 11pt; text-align: center; }
+.en { font-family: "Liberation Serif", serif; font-style: italic; font-size: 8.5pt; }
+.weather { font-size: 8.5pt; text-align: center; border-bottom: 1px solid #000; padding: 2px 0; }
+.back { break-before: page; }
+.end { text-align: center; font-size: 8pt; color: {{ A }}; margin-top: 8px; }
+</style></head><body>
+
+{% macro masthead(small=False) -%}
+<div class="mast{{ ' small' if small }}"><h1>{%- set n = cfg.name -%}
+{%- if 'B' in n -%}{%- set i = n.index('B') -%}
+{{ n[:i] }}<span class="bb">B<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M3 10 L97 10 L93 30 Q72 33 59 58 L41 58 Q28 33 7 30 Z" fill="{{ B }}" stroke="#000" stroke-width="2.5"/>
+  <rect x="2" y="2" width="96" height="10" fill="#fff" stroke="#000" stroke-width="2.5"/>
+  <line x1="6" y1="7" x2="94" y2="7" stroke="{{ A }}" stroke-width="2.5"/>
+  <path d="M50 14 L50 34" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+</svg></span>{{ n[i+1:] }}
+{%- else -%}{{ n }}{%- endif -%}</h1>
+{% if not small %}{% if lang == 'zh' and cfg.name_zh %}<div class="sub">{{ cfg.name_zh | t }}</div>{% endif %}
+{% if cfg.tagline %}<div class="tag">{{ cfg.tagline }}</div>{% endif %}{% endif %}</div>
+{%- endmacro %}
+
+{{ masthead() }}
+<div class="meta"><span>{{ cfg.weather.place if cfg.weather else "" }}</span><span>{{ date_long }}</span><span>No. {{ today.strftime("%j") }}</span></div>
+{% if weather %}<div class="weather"><b>{{ L.weather | t }}:</b> {{ weather.sky | t }}, {{ weather.high }}°C / {{ weather.low }}°C, {{ L.rain | t }} {{ weather.rain }}%</div>{% endif %}
+
+<h2>{{ c.lead.headline | t }}</h2>
+<p>{{ c.lead.summary | t }} <span class="src">({{ c.lead.source }})</span></p>
+
+{% for sec in c.sections %}
+<h3>{{ sec.title | t }}</h3>
+<div class="cols">
+{% for it in sec["items"] %}
+<div class="item"><h4>{{ it.headline | t }}</h4><p>{{ it.summary | t }} <span class="src">({{ it.source }})</span></p></div>
+{% endfor %}
+</div>
+{% endfor %}
+
+{% if c.idea or c.word or c.quote or c.horoscope %}
+<div class="back">
+{{ masthead(small=True) }}
+<div class="meta"><span>{{ L.back | t }}</span><span>{{ date_short }}</span><span></span></div>
+{% if c.idea %}<h3>{{ L.idea | t }}</h3><h4>{{ c.idea.title | t }}</h4><p>{{ c.idea.body | t }}</p>{% endif %}
+{% if c.word %}<h3>{{ L.word | t }}</h3>
+<div class="box"><p><b>{{ c.word.word | t }}</b> <i>({{ c.word.part_of_speech | t }})</i> {{ c.word.definition | t }}</p>
+<p><i>“{{ c.word.example | t }}”</i></p>
+{% if lang == 'zh' and c.word.meaning_en %}<p class="en">{{ c.word.meaning_en }}</p>{% endif %}</div>{% endif %}
+{% if c.quote %}<h3>{{ L.quote | t }}</h3><div class="box quote">“{{ c.quote.text | t }}”<br><span class="src">{{ c.quote.author | t }}</span></div>{% endif %}
+{% if c.horoscope %}<h3>{{ L.horoscope | t }}: {{ cfg.extras.horoscope }}</h3><p>{{ c.horoscope | t }}</p>{% endif %}
+<div class="end">❧ {{ L.end | t }} ❧</div>
+</div>
+{% endif %}
+</body></html>

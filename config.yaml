@@ -1,0 +1,59 @@
+# ---- Your newspaper settings. Edit this file to change the paper. ----
+name: "The Brief"          # the "B" wears a pair of briefs in the masthead
+name_zh: "简报"            # Chinese title shown under the masthead in the Chinese edition
+tagline: "All the news that fits on one screen"
+
+# Language: "zh" = Simplified Chinese edition, "en" = English.
+language: "en"
+pinyin: true               # print pinyin above every Chinese character
+timezone: "Asia/Singapore"
+
+# Page size in inches, matched to the screen so pages fill it without zooming.
+# Boox Go Color 7 Gen 2 (7", 4:3) = 4.2 x 5.6.   Kindle Paperwhite 6.8" = 4.12 x 5.49.
+page:
+  width_in: 4.12
+  height_in: 5.49
+
+# Colour screen (Boox Go Color). Colours are strong because colour e-ink mutes them.
+# Set color: false for a black-and-white Kindle.
+color: false
+accent: "#b3121b"       # masthead rules and section labels
+accent2: "#0b4f9c"      # sources and boxes
+
+# Claude model. claude-opus-5-5 writes best. claude-haiku-5-5 costs about 1/40 as much.
+model: "claude-opus-5-5"
+
+# Weather (free, no key). Singapore by default.
+weather:
+  place: "Singapore"
+  latitude: 1.35
+  longitude: 103.82
+
+# News sections. Each takes the newest headlines from its feeds and Claude summarises
+# the most important ones. Add or remove sections and feeds freely (any RSS/Atom URL).
+sections:
+  - title: "World"
+    items: 4
+    feeds:
+      - https://feeds.bbci.co.uk/news/world/rss.xml
+  - title: "Singapore"
+    items: 3
+    feeds:
+      - https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=10416
+  - title: "AI Desk"
+    items: 4
+    feeds:
+      - https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+      - https://hnrss.org/frontpage
+  - title: "Gaming"
+    items: 3
+    feeds:
+      - https://www.polygon.com/rss/index.xml
+      - https://www.pcgamer.com/rss/
+
+# The back page. Set any of these to false to drop it.
+extras:
+  idea_desk: true
+  word_of_the_day: true
+  quote: true
+  horoscope: false     # or your star sign, e.g. "Leo"
