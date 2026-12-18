@@ -1,9 +1,8 @@
-# Daily paper for e-readers
+# The Brief: a daily paper for e-readers
 
 Every morning GitHub makes a short newspaper PDF (news from RSS feeds, written up by Claude)
 and publishes it on a free GitHub Pages site. A small KOReader plugin on the e-reader
-downloads it when the device wakes after 8:00. It's set up for a Boox Go Color 7 Gen 2
-(colour, 4.2 x 5.6 in pages) and works on a jailbroken Kindle too.
+downloads it when the device wakes after 8:00. It's set up for a 6.8" Kindle Paperwhite.
 
 ## What's here
 
@@ -26,26 +25,18 @@ downloads it when the device wakes after 8:00. It's set up for a Boox Go Color 7
 5. **Actions > Daily paper > Run workflow** to make the first issue. It appears at
    `https://kgainey89-hub.github.io/daily-paper/paper.pdf`.
 
-## Boox Go Color 7 setup
+## Kindle setup (jailbroken, with KOReader)
 
-1. Install KOReader for Android: download the latest `koreader-android-arm64-*.apk` from
-   github.com/koreader/koreader/releases on the Boox and open it.
-2. In `kindle/dailypaper.koplugin/main.lua`, set `PAPER_URL` (see below).
-3. Copy the `dailypaper.koplugin` folder into `koreader/plugins/` on the Boox's storage
-   (USB cable, or via the Boox's file transfer).
-4. In the Boox app settings for KOReader, turn off battery optimisation / freezing so it can fetch in the background.
-5. Open KOReader; after 8:00 the paper downloads to the `Daily Paper` folder,
-   or use **Tools > Daily paper > Open today's paper**.
+The plugin already points at `https://kgainey89-hub.github.io/daily-paper/`.
 
-## Kindle setup (jailbroken)
-
-1. In `kindle/dailypaper.koplugin/main.lua`, set `PAPER_URL` to
-   `https://kgainey89-hub.github.io/daily-paper/`.
-2. Plug the Kindle into a computer and copy the `dailypaper.koplugin` folder into `koreader/plugins/`.
-3. Restart KOReader. In **Settings (gear) > Network > Action when Wi-Fi is off**, choose "turn on"
+1. Plug the Kindle into a computer and copy the `kindle/dailypaper.koplugin` folder into `koreader/plugins/`.
+2. Restart KOReader. In **Settings (gear) > Network > Action when Wi-Fi is off**, choose "turn on"
    so it can fetch the paper without asking.
-4. After 8:00, wake the Kindle and the paper downloads to the `Daily Paper` folder.
-   You can also use **Tools > Daily paper > Open today's paper**.
+3. After 8:00, wake the Kindle and the paper downloads to the `Daily Paper` folder.
+   You can also use **Tools > Daily paper > Open today's paper**. The last 7 issues are kept.
+
+The same plugin works in KOReader on Android devices such as a Boox (set `color: true` and the
+page size in `config.yaml`).
 
 Without the plugin, you can add `https://kgainey89-hub.github.io/daily-paper/opds.xml` as an
 OPDS catalogue in KOReader and download the paper from there by hand.
