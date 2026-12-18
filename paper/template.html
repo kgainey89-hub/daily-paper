@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ 'zh-Hans' if lang == 'zh' else 'en' }}"><head><meta charset="utf-8"><style>
 {% set A = cfg.accent if cfg.color else '#000' %}{% set B = cfg.accent2 if cfg.color else '#000' %}
-@page { size: {{ cfg.page.width_in }}in {{ cfg.page.height_in }}in; margin: 0.18in; }
+{% set LS = cfg.page.landscape %}
+@page { size: {{ cfg.page.height_in if LS else cfg.page.width_in }}in {{ cfg.page.width_in if LS else cfg.page.height_in }}in; margin: 0.16in 0.2in; }
 body { font-family: "Liberation Serif", "Noto Serif CJK SC", "Times New Roman", serif; font-size: 9.5pt;
        line-height: 1.28; color: #000; margin: 0; }
 {% if lang == 'zh' %}
@@ -35,6 +36,20 @@ p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
 .en { font-family: "Liberation Serif", serif; font-style: italic; font-size: 8.5pt; }
 .weather { font-size: 8.5pt; text-align: center; border-bottom: 1px solid #000; padding: 2px 0; }
 .back { break-before: page; }
+.back .box { margin: 3px 0; }
+{% if LS %}
+.cols { column-count: auto; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 0; }
+.cols .item { padding: 0 6px; break-inside: avoid; }
+.cols .item:nth-child(3n+1) { padding-left: 0; }
+.cols .item:nth-child(3n) { padding-right: 0; }
+.cols .item:not(:nth-child(3n+1)) { border-left: 1px solid #000; }
+.mast h1 { font-size: 22pt; }
+.mast.small h1 { font-size: 13pt; }
+h2 { font-size: 12pt; margin-top: 4px; }
+.lead p { column-count: 2; column-gap: 12px; }
+.back-body { column-count: 2; column-gap: 12px; column-rule: 1px solid #000; }
+.back-body > h3:first-child { margin-top: 0; }
+{% endif %}
 .end { text-align: center; font-size: 8pt; color: {{ A }}; margin-top: 8px; }
 </style></head><body>
 
@@ -42,9 +57,9 @@ p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
 <div class="mast{{ ' small' if small }}"><h1>{%- set n = cfg.name -%}
 {%- if 'B' in n -%}{%- set i = n.index('B') -%}
 {{ n[:i] }}<span class="bb">B<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M3 10 L97 10 L93 30 Q72 33 59 58 L41 58 Q28 33 7 30 Z" fill="{{ B }}" stroke="#000" stroke-width="2.5"/>
+  <path d="M3 10 L97 10 L93 30 Q72 33 59 58 L41 58 Q28 33 7 30 Z" fill="{{ cfg.accent2 if cfg.color else '#a8a8a8' }}" stroke="#000" stroke-width="2.5"/>
   <rect x="2" y="2" width="96" height="10" fill="#fff" stroke="#000" stroke-width="2.5"/>
-  <line x1="6" y1="7" x2="94" y2="7" stroke="{{ A }}" stroke-width="2.5"/>
+  <line x1="6" y1="7" x2="94" y2="7" stroke="{{ A if cfg.color else '#555' }}" stroke-width="2.5"/>
   <path d="M50 14 L50 34" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
 </svg></span>{{ n[i+1:] }}
 {%- else -%}{{ n }}{%- endif -%}</h1>
@@ -56,8 +71,8 @@ p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
 <div class="meta"><span>{{ cfg.weather.place if cfg.weather else "" }}</span><span>{{ date_long }}</span><span>No. {{ today.strftime("%j") }}</span></div>
 {% if weather %}<div class="weather"><b>{{ L.weather | t }}:</b> {{ weather.sky | t }}, {{ weather.high }}°C / {{ weather.low }}°C, {{ L.rain | t }} {{ weather.rain }}%</div>{% endif %}
 
-<h2>{{ c.lead.headline | t }}</h2>
-<p>{{ c.lead.summary | t }} <span class="src">({{ c.lead.source }})</span></p>
+<div class="lead"><h2>{{ c.lead.headline | t }}</h2>
+<p>{{ c.lead.summary | t }} <span class="src">({{ c.lead.source }})</span></p></div>
 
 {% for sec in c.sections %}
 <h3>{{ sec.title | t }}</h3>
@@ -72,6 +87,7 @@ p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
 <div class="back">
 {{ masthead(small=True) }}
 <div class="meta"><span>{{ L.back | t }}</span><span>{{ date_short }}</span><span></span></div>
+<div class="back-body">
 {% if c.idea %}<h3>{{ L.idea | t }}</h3><h4>{{ c.idea.title | t }}</h4><p>{{ c.idea.body | t }}</p>{% endif %}
 {% if c.word %}<h3>{{ L.word | t }}</h3>
 <div class="box"><p><b>{{ c.word.word | t }}</b> <i>({{ c.word.part_of_speech | t }})</i> {{ c.word.definition | t }}</p>
@@ -79,6 +95,7 @@ p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
 {% if lang == 'zh' and c.word.meaning_en %}<p class="en">{{ c.word.meaning_en }}</p>{% endif %}</div>{% endif %}
 {% if c.quote %}<h3>{{ L.quote | t }}</h3><div class="box quote">“{{ c.quote.text | t }}”<br><span class="src">{{ c.quote.author | t }}</span></div>{% endif %}
 {% if c.horoscope %}<h3>{{ L.horoscope | t }}: {{ cfg.extras.horoscope }}</h3><p>{{ c.horoscope | t }}</p>{% endif %}
+</div>
 <div class="end">❧ {{ L.end | t }} ❧</div>
 </div>
 {% endif %}

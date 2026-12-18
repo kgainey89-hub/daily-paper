@@ -13,6 +13,7 @@ timezone: "Asia/Singapore"
 page:
   width_in: 4.12
   height_in: 5.49
+  landscape: true        # turn the page sideways (matches a landscape KOReader screen)
 
 # Colour screen (Boox Go Color). Colours are strong because colour e-ink mutes them.
 # Set color: false for a black-and-white Kindle.
@@ -29,11 +30,11 @@ weather:
   latitude: 1.35
   longitude: 103.82
 
-# News sections. Each takes the newest headlines from its feeds and Claude summarises
+# News sections (in landscape, multiples of 3 items fill the 3 columns neatly). Each takes the newest headlines from its feeds and Claude summarises
 # the most important ones. Add or remove sections and feeds freely (any RSS/Atom URL).
 sections:
   - title: "World"
-    items: 4
+    items: 3
     feeds:
       - https://feeds.bbci.co.uk/news/world/rss.xml
   - title: "Singapore"
@@ -41,7 +42,7 @@ sections:
     feeds:
       - https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=10416
   - title: "AI Desk"
-    items: 4
+    items: 3
     feeds:
       - https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
       - https://hnrss.org/frontpage
