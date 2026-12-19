@@ -1,7 +1,7 @@
 --[[
 Daily paper for KOReader (Boox, Kindle, any device).
 
-When KOReader starts or the Kindle wakes, after READY_HOUR, this checks whether
+When KOReader starts, when the Kindle wakes, and every 30 minutes, after READY_HOUR, this checks whether
 today's paper is out and downloads it to "<home folder>/Daily Paper". It keeps
 the last KEEP_DAYS issues. There is also a menu item under Tools > Daily paper.
 
@@ -20,6 +20,10 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local _ = require("gettext")
+
+-- Shared by every copy of the plugin (KOReader makes one per screen).
+local state = { last_try = nil, timer_on = false }
+local CHECK_EVERY = 30 * 60  -- seconds; also checks while the screen never sleeps
 
 local DailyPaper = WidgetContainer:extend{
     name = "dailypaper",
@@ -123,14 +127,22 @@ end
 function DailyPaper:autoFetch()
     if tonumber(os.date("%H")) < READY_HOUR then return end
     if lfs.attributes(todayPath(), "mode") == "file" then return end
-    if self.last_try and os.time() - self.last_try < 600 then return end
-    self.last_try = os.time()
+    if state.last_try and os.time() - state.last_try < 600 then return end
+    state.last_try = os.time()
     self:fetchNow(false)
 end
 
 function DailyPaper:init()
     self.ui.menu:registerToMainMenu(self)
     UIManager:scheduleIn(10, function() self:autoFetch() end)
+    if not state.timer_on then
+        state.timer_on = true
+        local function tick()
+            DailyPaper.autoFetch(self)
+            UIManager:scheduleIn(CHECK_EVERY, tick)
+        end
+        UIManager:scheduleIn(CHECK_EVERY, tick)
+    end
 end
 
 function DailyPaper:onResume()
