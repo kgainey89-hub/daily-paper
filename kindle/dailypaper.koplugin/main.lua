@@ -1,15 +1,14 @@
 --[[
 Daily paper for KOReader (Boox, Kindle, any device).
 
-When KOReader starts, when the Kindle wakes, and every 30 minutes, after READY_HOUR, this checks whether
-today's paper is out and downloads it to "<home folder>/Daily Paper". It keeps
+When KOReader starts, when the Kindle wakes, and every 30 minutes, this checks whether
+a new paper is out (going by the website's date, not the Kindle's clock) and downloads it to "<home folder>/Daily Paper". It keeps
 the last KEEP_DAYS issues. There is also a menu item under Tools > Daily paper.
 
 Set PAPER_URL below to your GitHub Pages address.
 ]]
 
 local PAPER_URL = "https://kgainey89-hub.github.io/daily-paper/"
-local READY_HOUR = 8      -- don't look for the paper before this hour (Kindle's clock)
 local KEEP_DAYS = 7
 
 local DataStorage = require("datastorage")
@@ -42,8 +41,18 @@ local function paperDir()
     return dir
 end
 
-local function todayPath()
-    return paperDir() .. "/paper-" .. os.date("%Y-%m-%d") .. ".pdf"
+local function pathFor(date)
+    return paperDir() .. "/paper-" .. date .. ".pdf"
+end
+
+-- Newest paper already on the device, or nil.
+local function newestLocal()
+    local dir, best = paperDir(), nil
+    for f in lfs.dir(dir) do
+        local d = f:match("^paper%-(%d%d%d%d%-%d%d%-%d%d)%.pdf$")
+        if d and (not best or d > best) then best = d end
+    end
+    return best and pathFor(best) or nil
 end
 
 local function httpGet(url, sink)
@@ -76,10 +85,13 @@ function DailyPaper:download()
         return nil, _("Couldn't reach the paper's website.")
     end
     local latest = table.concat(chunks):match("(%d%d%d%d%-%d%d%-%d%d)")
-    if latest ~= os.date("%Y-%m-%d") then
-        return nil, _("Today's paper isn't out yet.")
+    if not latest then
+        return nil, _("Couldn't read the paper's date.")
     end
-    local path = todayPath()
+    local path = pathFor(latest)
+    if lfs.attributes(path, "mode") == "file" then
+        return path, nil, true  -- already have the newest issue
+    end
     local tmp = path .. ".part"
     local fh = io.open(tmp, "wb")
     if not fh then
@@ -91,6 +103,7 @@ function DailyPaper:download()
         return nil, _("The download failed.")
     end
     os.rename(tmp, path)
+    G_reader_settings:saveSetting("dailypaper_last_got", os.time())
     cleanOld()
     return path
 end
@@ -101,19 +114,19 @@ function DailyPaper:openPaper(path)
 end
 
 function DailyPaper:fetchNow(interactive)
-    local path = todayPath()
-    if lfs.attributes(path, "mode") == "file" then
-        if interactive then self:openPaper(path) end
-        return
-    end
     local function go()
-        local got, err = self:download()
+        local got, err, old = self:download()
         if got then
-            UIManager:show(InfoMessage:new{ text = _("Today's paper is ready."), timeout = 3 })
+            if not old then
+                UIManager:show(InfoMessage:new{ text = _("Today's paper is ready."), timeout = 3 })
+            end
             if interactive then self:openPaper(got) end
         else
             logger.info("dailypaper:", err)
-            if interactive then UIManager:show(InfoMessage:new{ text = err }) end
+            if interactive then
+                local have = newestLocal()
+                if have then self:openPaper(have) else UIManager:show(InfoMessage:new{ text = err }) end
+            end
         end
     end
     if NetworkMgr:isOnline() then
@@ -124,9 +137,15 @@ function DailyPaper:fetchNow(interactive)
     end
 end
 
+-- The Kindle's clock and time zone are often wrong (many run on UTC), so this
+-- never compares dates with the device. It looks for a new issue whenever the
+-- last download was more than MIN_GAP ago, and the server's latest.txt says
+-- which issue is newest.
+local MIN_GAP = 18 * 3600
+
 function DailyPaper:autoFetch()
-    if tonumber(os.date("%H")) < READY_HOUR then return end
-    if lfs.attributes(todayPath(), "mode") == "file" then return end
+    local last_got = G_reader_settings:readSetting("dailypaper_last_got")
+    if last_got and os.time() - last_got < MIN_GAP then return end
     if state.last_try and os.time() - state.last_try < 600 then return end
     state.last_try = os.time()
     self:fetchNow(false)
